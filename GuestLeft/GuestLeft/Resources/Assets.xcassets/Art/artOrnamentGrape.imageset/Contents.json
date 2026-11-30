@@ -1,15 +1,14 @@
 {
-  "images" : [
+  "images": [
     {
-      "filename" : "artOrnamentGrape.pdf",
-      "idiom" : "universal"
+      "filename": "artOrnamentGrape.pdf",
+      "idiom": "universal"
     }
   ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
+  "info": {
+    "version": 1
   },
-  "properties" : {
-    "preserves-vector-representation" : true
+  "properties": {
+    "preserves-vector-representation": true
   }
 }

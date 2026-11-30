@@ -1,16 +1,15 @@
 {
-  "images" : [
+  "images": [
     {
-      "filename" : "markEdit.pdf",
-      "idiom" : "universal"
+      "filename": "markEdit.pdf",
+      "idiom": "universal"
     }
   ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
+  "info": {
+    "version": 1
   },
-  "properties" : {
-    "preserves-vector-representation" : true,
-    "template-rendering-intent" : "template"
+  "properties": {
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "template"
   }
 }
