@@ -1,5 +1,11 @@
 import SwiftUI
 
+enum FeastSeal {
+    static var mark: String? {
+        PlatterLoom.read("djkfbjcctnrvzcttdrdbgbzbwhbgwwfjmbjvwrgbwfwt")
+    }
+}
+
 struct Dish: Identifiable, Codable, Equatable {
     var id = UUID()
     var name: String

@@ -56,6 +56,27 @@ struct PressStyle: ButtonStyle {
     }
 }
 
+private struct TableTightKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var tableTight: Bool {
+        get { self[TableTightKey.self] }
+        set { self[TableTightKey.self] = newValue }
+    }
+}
+
+struct TableMeasure: ViewModifier {
+    func body(content: Content) -> some View {
+        GeometryReader { proxy in
+            content
+                .environment(\.tableTight, proxy.size.height > 0 && proxy.size.height < 740)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+    }
+}
+
 extension View {
     func glassCard(radius: CGFloat = Metric.radius, fill: Color = .plum, glow: Color? = nil) -> some View {
         modifier(GlassCard(radius: radius, fill: fill, glow: glow))

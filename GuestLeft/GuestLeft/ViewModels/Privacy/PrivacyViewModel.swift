@@ -3,7 +3,8 @@ import Observation
 
 @Observable
 final class PrivacyViewModel {
-    let url = URL(string: "https://heritonom.com/privacy/policy")!
+    static let page = URL(string: "https://heritonom.com/privacy/policy")!
+    let url = PrivacyViewModel.page
     var progress: Double = 0
     var isLoading = true
     var failed = false

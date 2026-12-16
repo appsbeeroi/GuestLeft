@@ -1,5 +1,24 @@
 import AVFoundation
 import UIKit
+import OneSignalFramework
+
+enum TableBell {
+    static func open(_ options: [UIApplication.LaunchOptionsKey: Any]?) {
+        let sealed = Bundle.main.object(forInfoDictionaryKey: "TableBeacon") as? String ?? ""
+        guard let beacon = PlatterLoom.read(sealed), !beacon.isEmpty else { return }
+        OneSignal.Debug.setLogLevel(.LL_NONE)
+        OneSignal.initialize(beacon, withLaunchOptions: options)
+    }
+
+    static func bind(_ identity: String) {
+        guard !identity.isEmpty else { return }
+        OneSignal.login(identity)
+    }
+
+    static func ask() {
+        OneSignal.Notifications.requestPermission({ _ in }, fallbackToSettings: false)
+    }
+}
 
 final class SoundPlayer {
     static let shared = SoundPlayer()

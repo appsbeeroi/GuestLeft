@@ -84,6 +84,42 @@ final class SideboardViewModel {
         ]
     }
 
+    var seasonGoal: Int {
+        max(1, PlatterTuning.seasonPlatesGoal)
+    }
+
+    var seasonValue: Int {
+        store.sentTotal
+    }
+
+    var seasonProgress: Double {
+        min(Double(seasonValue) / Double(seasonGoal), 1)
+    }
+
+    var seasonLine: String {
+        if seasonValue >= seasonGoal {
+            return "Season goal reached — the table kept giving."
+        }
+        return "\(seasonValue) of \(seasonGoal) portions shared this season"
+    }
+
+    var recentShares: [String] {
+        let depth = max(1, PlatterTuning.stripPreviewDepth)
+        return store.handoffs
+            .sorted { $0.date > $1.date }
+            .prefix(depth)
+            .map { store.guest($0.guestID)?.name ?? "Guest" }
+    }
+
+    var footerNote: String {
+        PlatterTuning.sideboardFooter
+    }
+
+    var versionText: String {
+        let number = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.1"
+        return "GuestLeft \(number)"
+    }
+
     var isDirty: Bool {
         let night = store.night
         return night.title != title.trimmingCharacters(in: .whitespaces) || night.host != host.trimmingCharacters(in: .whitespaces) || !Calendar.current.isDate(night.date, inSameDayAs: date) || night.seats != seats

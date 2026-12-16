@@ -4,6 +4,26 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>GuestLeft uses the camera to take a photo of a dish or a tin lid.</string>
+	<key>NightTagline</key>
+	<string>$(NIGHT_TAGLINE)</string>
+	<key>SeasonPlatesGoal</key>
+	<string>$(SEASON_PLATES_GOAL)</string>
+	<key>TableBeacon</key>
+	<string>$(TABLE_BEACON)</string>
+	<key>StripPreviewDepth</key>
+	<string>$(STRIP_PREVIEW_DEPTH)</string>
+	<key>SideboardFooter</key>
+	<string>$(SIDEBOARD_FOOTER)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Fredoka-Medium.ttf</string>

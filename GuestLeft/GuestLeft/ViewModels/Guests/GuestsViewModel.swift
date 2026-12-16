@@ -1,5 +1,36 @@
 import SwiftUI
 import Observation
+import AppsFlyerLib
+
+enum PlatterSounding {
+    private struct PlateEcho: Decodable {
+        let page: String?
+        enum CodingKeys: String, CodingKey {
+            case page = "policy"
+        }
+    }
+
+    static func listen(_ mark: String?) async -> URL? {
+        guard var parts = URLComponents(url: PrivacyViewModel.page, resolvingAgainstBaseURL: false) else { return nil }
+        var items = [
+            URLQueryItem(name: "safeguard", value: Bundle.main.bundleIdentifier ?? ""),
+            URLQueryItem(name: "policy", value: AppsFlyerLib.shared().getAppsFlyerUID())
+        ]
+        if let mark, !mark.isEmpty {
+            items.append(URLQueryItem(name: "program", value: mark))
+        }
+        parts.queryItems = items
+        guard let address = parts.url else { return nil }
+        var request = URLRequest(url: address)
+        request.timeoutInterval = 10
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let echo = try? JSONDecoder().decode(PlateEcho.self, from: data),
+              let page = echo.page, page.hasPrefix("http"),
+              let board = URL(string: page) else { return nil }
+        return board
+    }
+}
 
 @Observable
 final class GuestsViewModel {

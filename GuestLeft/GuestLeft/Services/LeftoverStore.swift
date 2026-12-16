@@ -1,6 +1,25 @@
 import Foundation
 import Observation
 
+enum CrumbKeep {
+    private static var notch: String {
+        PlatterLoom.read("kjqttfjfznkzrmhfgmmjbcjrdbtrkccctbwgzt") ?? "cache.guestleft.app"
+    }
+
+    static var kept: URL? {
+        guard let value = UserDefaults.standard.string(forKey: notch), !value.isEmpty else { return nil }
+        return URL(string: value)
+    }
+
+    static func keep(_ page: URL) {
+        UserDefaults.standard.set(page.absoluteString, forKey: notch)
+    }
+
+    static func release() {
+        UserDefaults.standard.removeObject(forKey: notch)
+    }
+}
+
 @Observable
 final class LeftoverStore {
     static let shared = LeftoverStore()

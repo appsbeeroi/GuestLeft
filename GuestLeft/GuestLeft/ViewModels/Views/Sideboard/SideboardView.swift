@@ -1,7 +1,9 @@
 import SwiftUI
+import StoreKit
 
 struct SideboardView: View {
     @State private var model = SideboardViewModel()
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         VStack(spacing: 0) {
@@ -10,7 +12,9 @@ struct SideboardView: View {
                 VStack(spacing: 18) {
                     garland
                     stats
+                    seasonCard
                     cabinet
+                    rateRow
                     footnote
                 }
                 .padding(.horizontal, Metric.gutter)
@@ -48,6 +52,65 @@ struct SideboardView: View {
             ForEach(model.stats, id: \.title) { item in
                 StatTile(art: item.art, value: item.value, title: item.title)
             }
+        }
+    }
+
+    private var seasonCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Image(.artOrnamentGold)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 34, height: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("This season")
+                        .font(.display(20, .semibold))
+                        .foregroundStyle(Color.cream)
+                    Text(model.seasonLine)
+                        .font(.copy(13, .semibold))
+                        .foregroundStyle(Color.creamDim)
+                        .wraps()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text("\(Int((model.seasonProgress * 100).rounded()))%")
+                    .font(.display(22, .bold))
+                    .foregroundStyle(Color.gold)
+                    .contentTransition(.numericText())
+            }
+            GeometryReader { proxy in
+                Capsule()
+                    .fill(Color.glass)
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(LinearGradient(colors: [.goldSoft, .gold, .candy], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: max(proxy.size.width * model.seasonProgress, 6))
+                            .shadow(color: Color.gold.opacity(0.5), radius: 6)
+                    }
+            }
+            .frame(height: 8)
+            .animation(.soft, value: model.seasonProgress)
+            if !model.recentShares.isEmpty {
+                HStack(spacing: 6) {
+                    Image(.markHandoff)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 13, height: 13)
+                        .foregroundStyle(Color.muted)
+                    Text(model.recentShares.joined(separator: " · "))
+                        .font(.copy(12, .bold))
+                        .foregroundStyle(Color.muted)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .padding(16)
+        .glassCard(radius: Metric.radius, glow: .gold)
+    }
+
+    private var rateRow: some View {
+        RowButton(icon: .markSparkle, title: "Rate GuestLeft", detail: "Tell others how the night went", tint: .candy) {
+            SoundPlayer.shared.play(.tap)
+            requestReview()
         }
     }
 
@@ -272,18 +335,24 @@ struct SideboardView: View {
     }
 
     private var footnote: some View {
-        HStack(spacing: 8) {
-            Image(.markSnow)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 14, height: 14)
-            Text("GuestLeft keeps the night tidy")
-                .font(.copy(13, .semibold))
-                .wraps()
-            Image(.markSnow)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 14, height: 14)
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Image(.markSnow)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 14, height: 14)
+                Text(model.footerNote)
+                    .font(.copy(13, .semibold))
+                    .multilineTextAlignment(.center)
+                    .wraps()
+                Image(.markSnow)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 14, height: 14)
+            }
+            Text(model.versionText)
+                .font(.copy(12, .bold))
+                .foregroundStyle(Color.muted.opacity(0.7))
         }
         .foregroundStyle(Color.muted)
         .frame(maxWidth: .infinity)

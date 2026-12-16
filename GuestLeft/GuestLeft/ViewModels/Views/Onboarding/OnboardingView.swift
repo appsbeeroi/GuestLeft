@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OnboardingView: View {
     @State private var model: OnboardingViewModel
+    @Environment(\.tableTight) private var tight
 
     init(onFinish: @escaping () -> Void) {
         _model = State(initialValue: OnboardingViewModel(onFinish: onFinish))
@@ -27,7 +28,7 @@ struct OnboardingView: View {
                 Image(.artCandle)
                     .resizable()
                     .scaledToFit()
-                    .frame(height: 64)
+                    .frame(height: tight ? 48 : 64)
                     .saturation(model.isLit(page.id) ? 1 : 0)
                     .opacity(model.isLit(page.id) ? 1 : 0.35)
                     .shadow(color: Color.gold.opacity(model.isLit(page.id) ? 0.7 : 0), radius: 14)
@@ -65,10 +66,10 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     art(for: page.id)
                         .frame(maxWidth: .infinity)
-                        .frame(height: page.id == 2 ? 0 : 210)
+                        .frame(height: page.id == 2 ? 0 : (tight ? 150 : 210))
                         .opacity(page.id == 2 ? 0 : 1)
                     Text(page.title)
-                        .font(.display(32, .bold))
+                        .font(.display(tight ? 26 : 32, .bold))
                         .foregroundStyle(Color.cream)
                         .wraps()
                     Text(page.message)

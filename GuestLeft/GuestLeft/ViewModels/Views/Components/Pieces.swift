@@ -5,11 +5,13 @@ struct ScreenHeader<Trailing: View>: View {
     let subtitle: String
     @ViewBuilder var trailing: Trailing
 
+    @Environment(\.tableTight) private var tight
+
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.display(32, .bold))
+                    .font(.display(tight ? 26 : 32, .bold))
                     .foregroundStyle(Color.cream)
                     .wraps()
                 Text(subtitle)
@@ -22,8 +24,8 @@ struct ScreenHeader<Trailing: View>: View {
             trailing
         }
         .padding(.horizontal, Metric.gutter)
-        .padding(.top, 16)
-        .padding(.bottom, 12)
+        .padding(.top, tight ? 10 : 16)
+        .padding(.bottom, tight ? 8 : 12)
     }
 }
 

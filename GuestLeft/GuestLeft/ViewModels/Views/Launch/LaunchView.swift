@@ -1,49 +1,68 @@
 import SwiftUI
 
 struct LaunchView: View {
-    @State private var model = LaunchViewModel()
+    @StateObject private var model = LaunchViewModel()
+    @Environment(\.tableTight) private var tight
 
     var body: some View {
         ZStack {
-            switch model.stage {
-            case .intro:
+            switch model.lane {
+            case .page:
+                PlatterReader(glass: model.glass)
+            case .preparing:
+                if !model.holding {
+                    intro
+                        .transition(.opacity.combined(with: .scale(scale: 1.06)))
+                }
+            case .native:
+                native
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
+            if model.holding {
                 intro
-                    .transition(.opacity.combined(with: .scale(scale: 1.06)))
-            case .onboarding:
-                OnboardingView(onFinish: model.finishOnboarding)
-                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.94)), removal: .opacity.combined(with: .scale(scale: 1.04))))
-            case .main:
-                MainView()
-                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
+                    .transition(.opacity)
             }
         }
         .background(Color.nightDeep.ignoresSafeArea())
+        .animation(.spring(response: 0.7, dampingFraction: 0.86), value: model.lane)
+        .animation(.spring(response: 0.7, dampingFraction: 0.86), value: model.holding)
+        .animation(.easeInOut(duration: 0.7), value: model.stage)
+        .task {
+            await model.start()
+        }
+    }
+
+    @ViewBuilder
+    private var native: some View {
+        switch model.stage {
+        case .intro, .onboarding:
+            OnboardingView(onFinish: model.finishOnboarding)
+        case .main:
+            MainView()
+        }
     }
 
     private var intro: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 40)
+            Spacer(minLength: tight ? 16 : 40)
             centerpiece
             wordmark
-                .padding(.top, 26)
+                .padding(.top, tight ? 16 : 26)
             subtitle
                 .padding(.top, 8)
-            Spacer(minLength: 40)
+            Spacer(minLength: tight ? 16 : 40)
             loader
-                .padding(.bottom, 36)
+                .padding(.bottom, tight ? 20 : 36)
         }
         .padding(.horizontal, Metric.gutter)
         .backdrop(.bgLaunch)
-        .task {
-            await model.start()
-        }
     }
 
     private var centerpiece: some View {
         ZStack {
             Circle()
                 .fill(RadialGradient(colors: [Color.candy.opacity(0.55), Color.grape.opacity(0.2), .clear], center: .center, startRadius: 10, endRadius: 170))
-                .frame(width: 340, height: 340)
+                .frame(width: tight ? 260 : 340, height: tight ? 260 : 340)
                 .scaleEffect(model.glow ? 1.08 : 0.9)
                 .opacity(model.glow ? 1 : 0.6)
             sparkles
@@ -52,24 +71,24 @@ struct LaunchView: View {
                 Spacer(minLength: 0)
                 candle
             }
-            .frame(width: 300)
-            .offset(y: 46)
+            .frame(width: tight ? 240 : 300)
+            .offset(y: tight ? 36 : 46)
             Image(.artCloche)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 230)
+                .frame(width: tight ? 180 : 230)
                 .offset(y: model.clocheDown ? 0 : -260)
                 .rotationEffect(.degrees(model.clocheDown ? 0 : -10))
                 .opacity(model.clocheDown ? 1 : 0)
         }
-        .frame(height: 280)
+        .frame(height: tight ? 220 : 280)
     }
 
     private var candle: some View {
         Image(.artCandle)
             .resizable()
             .scaledToFit()
-            .frame(height: 96)
+            .frame(height: tight ? 76 : 96)
             .shadow(color: Color.gold.opacity(model.glow ? 0.7 : 0.3), radius: model.glow ? 18 : 8)
             .opacity(model.clocheDown ? 1 : 0)
     }
@@ -99,7 +118,7 @@ struct LaunchView: View {
         HStack(spacing: 0) {
             ForEach(Array(model.word.enumerated()), id: \.offset) { index, letter in
                 Text(letter)
-                    .font(.display(56, .bold))
+                    .font(.display(tight ? 44 : 56, .bold))
                     .foregroundStyle(LinearGradient(colors: [.cream, .candySoft], startPoint: .top, endPoint: .bottom))
                     .opacity(model.isLetterShown(index) ? 1 : 0)
                     .offset(y: model.isLetterShown(index) ? 0 : 22)
@@ -110,10 +129,12 @@ struct LaunchView: View {
     }
 
     private var subtitle: some View {
-        Text("After the night")
+        Text(model.subtitle)
             .font(.copy(18, .bold))
             .kerning(2)
+            .multilineTextAlignment(.center)
             .foregroundStyle(Color.creamDim)
+            .wraps()
             .opacity(model.subtitleOn ? 1 : 0)
             .offset(y: model.subtitleOn ? 0 : 10)
     }
@@ -136,7 +157,7 @@ struct LaunchView: View {
                 .overlay(alignment: .leading) {
                     Capsule()
                         .fill(LinearGradient(colors: [.gold, .candy], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: 180 * model.progress, height: 6)
+                        .frame(width: 180 * CGFloat(model.progress), height: 6)
                 }
             Text("Setting the table")
                 .font(.copy(14, .bold))
