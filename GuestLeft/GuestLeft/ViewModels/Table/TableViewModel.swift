@@ -141,6 +141,20 @@ final class TableViewModel {
         }
     }
 
+    var passage: String {
+        let open = store.openDishes.sorted { $0.keepUntil < $1.keepUntil }
+        let portions = open.reduce(0) { $0 + $1.home }
+        var lines = [store.night.title.isEmpty ? "Still home" : "Still home after \(store.night.title)"]
+        lines.append("\(portions) \(portions == 1 ? "portion" : "portions") in \(open.count) \(open.count == 1 ? "dish" : "dishes")")
+        lines.append("")
+        for dish in open {
+            lines.append("\(dish.name) — \(dish.home) \(dish.home == 1 ? "portion" : "portions"), \(dish.place.title.lowercased()), best by \(dish.keepUntil.shortDay)")
+        }
+        lines.append("")
+        lines.append(PlatterTuning.plateSign)
+        return lines.joined(separator: "\n")
+    }
+
     func toggleClosed() {
         SoundPlayer.shared.play(.tap)
         withAnimation(.soft) {

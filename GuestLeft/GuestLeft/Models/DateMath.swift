@@ -75,6 +75,10 @@ enum PlatterTuning {
         text("SideboardFooter", "GuestLeft keeps the whole night on this phone.")
     }
 
+    static var plateSign: String {
+        text("PlateSign", "Kept in GuestLeft")
+    }
+
     private static func text(_ key: String, _ fallback: String) -> String {
         let raw = Bundle.main.object(forInfoDictionaryKey: key) as? String ?? ""
         return raw.isEmpty || raw.hasPrefix("$(") ? fallback : raw

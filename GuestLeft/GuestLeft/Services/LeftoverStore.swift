@@ -26,17 +26,17 @@ final class LeftoverStore {
 
     private(set) var book: LeftoverBook
 
-    @ObservationIgnored private let url: URL
+    @ObservationIgnored private let bookSpot: URL
     @ObservationIgnored private let photos = PhotoStore.shared
 
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let folder = base.appendingPathComponent("GuestLeft", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        url = folder.appendingPathComponent("book.json")
+        bookSpot = folder.appendingPathComponent("book.json")
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        if let data = try? Data(contentsOf: url), let stored = try? decoder.decode(LeftoverBook.self, from: data) {
+        if let data = try? Data(contentsOf: bookSpot), let stored = try? decoder.decode(LeftoverBook.self, from: data) {
             book = stored
         } else {
             book = .empty
@@ -281,6 +281,11 @@ final class LeftoverStore {
     func deleteGuest(_ id: UUID) {
         commit { book in
             book.guests.removeAll { $0.id == id }
+            for handoff in book.handoffs where handoff.guestID == id {
+                guard let d = book.dishes.firstIndex(where: { $0.id == handoff.dishID }) else { continue }
+                book.dishes[d].home += handoff.portions
+                Self.settle(&book.dishes[d])
+            }
             book.handoffs.removeAll { $0.guestID == id }
             for index in book.tins.indices where book.tins[index].holderID == id {
                 book.tins[index].holderID = nil
@@ -384,7 +389,7 @@ final class LeftoverStore {
 
     func refreshReminders() {
         let settings = AppSettings.shared
-        ReminderScheduler.shared.refresh(dishes: book.dishes, enabled: settings.reminderOn, hour: settings.reminderHour)
+        ReminderScheduler.shared.refresh(dishes: book.dishes, tins: book.tins, enabled: settings.reminderOn, hour: settings.reminderHour)
     }
 
     private func mutateDish(_ id: UUID, _ change: (inout Dish) -> Void) {
@@ -416,6 +421,6 @@ final class LeftoverStore {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(book) else { return }
-        try? data.write(to: url, options: .atomic)
+        try? data.write(to: bookSpot, options: .atomic)
     }
 }

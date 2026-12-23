@@ -30,8 +30,21 @@ struct TableView: View {
 
     private var header: some View {
         ScreenHeader(title: "Still home", subtitle: model.subtitle) {
-            OrbButton(icon: .markPlus, tint: .gold, size: 52) {
-                model.addDish()
+            HStack(spacing: 10) {
+                if !model.isTableEmpty {
+                    ShareLink(item: model.passage, subject: Text("Still home")) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(Color.cream)
+                            .frame(width: 52, height: 52)
+                            .background(Circle().fill(Color.plumRaised))
+                            .overlay(Circle().strokeBorder(Color.gold.opacity(0.35), lineWidth: 1))
+                    }
+                    .accessibilityLabel("Share what is still home")
+                }
+                OrbButton(icon: .markPlus, tint: .gold, size: 52) {
+                    model.addDish()
+                }
             }
         }
     }

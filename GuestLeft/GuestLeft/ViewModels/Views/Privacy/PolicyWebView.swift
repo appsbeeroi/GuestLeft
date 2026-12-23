@@ -36,8 +36,9 @@ final class PlatterGlass: ObservableObject {
         view.uiDelegate = guide
         watcher = view.observe(\.canGoBack, options: [.new]) { [weak self] view, _ in
             let allowed = view.canGoBack
+            let glass = self
             Task { @MainActor in
-                self?.canRetreat = allowed
+                glass?.canRetreat = allowed
             }
         }
         surface = view
@@ -210,6 +211,26 @@ struct PlatterReader: View {
                         .progressViewStyle(.circular)
                         .tint(.white)
                         .controlSize(.large)
+                }
+                if glass.failed {
+                    VStack(spacing: 16) {
+                        Text("The page did not open.")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(Color.white)
+                        Button {
+                            glass.reopen()
+                        } label: {
+                            Text("Try again")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Color.black)
+                                .padding(.horizontal, 28)
+                                .padding(.vertical, 12)
+                                .background(Capsule().fill(Color.white))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.black)
                 }
             }
         }

@@ -14,6 +14,8 @@
 	<string>$(STRIP_PREVIEW_DEPTH)</string>
 	<key>SideboardFooter</key>
 	<string>$(SIDEBOARD_FOOTER)</string>
+	<key>PlateSign</key>
+	<string>$(PLATE_SIGN)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

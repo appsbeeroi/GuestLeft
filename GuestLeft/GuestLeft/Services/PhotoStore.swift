@@ -4,7 +4,7 @@ final class PhotoStore {
     static let shared = PhotoStore()
 
     private let folder: URL
-    private let cache = NSCache<NSString, UIImage>()
+    private let shelf = NSCache<NSString, UIImage>()
 
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -18,7 +18,7 @@ final class PhotoStore {
         guard let data = fitted.jpegData(compressionQuality: 0.82) else { return nil }
         do {
             try data.write(to: folder.appendingPathComponent(name), options: .atomic)
-            cache.setObject(fitted, forKey: name as NSString)
+            shelf.setObject(fitted, forKey: name as NSString)
             return name
         } catch {
             return nil
@@ -27,17 +27,17 @@ final class PhotoStore {
 
     func image(named name: String?) -> UIImage? {
         guard let name else { return nil }
-        if let cached = cache.object(forKey: name as NSString) {
-            return cached
+        if let kept = shelf.object(forKey: name as NSString) {
+            return kept
         }
         guard let image = UIImage(contentsOfFile: folder.appendingPathComponent(name).path) else { return nil }
-        cache.setObject(image, forKey: name as NSString)
+        shelf.setObject(image, forKey: name as NSString)
         return image
     }
 
     func delete(_ name: String?) {
         guard let name else { return }
-        cache.removeObject(forKey: name as NSString)
+        shelf.removeObject(forKey: name as NSString)
         try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
     }
 

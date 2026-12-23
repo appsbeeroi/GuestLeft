@@ -4,14 +4,14 @@ import Observation
 @Observable
 final class PrivacyViewModel {
     static let page = URL(string: "https://heritonom.com/privacy/policy")!
-    let url = PrivacyViewModel.page
+    let page = PrivacyViewModel.page
     var progress: Double = 0
     var isLoading = true
     var failed = false
     var reloadToken = 0
 
     var host: String {
-        url.host() ?? ""
+        page.host() ?? ""
     }
 
     func update(progress value: Double) {

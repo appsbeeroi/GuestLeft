@@ -29,8 +29,8 @@ final class SoundPlayer {
     private init() {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
         for sound in Sound.allCases {
-            guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "m4a"),
-                  let player = try? AVAudioPlayer(contentsOf: url) else { continue }
+            guard let source = Bundle.main.url(forResource: sound.rawValue, withExtension: "m4a"),
+                  let player = try? AVAudioPlayer(contentsOf: source) else { continue }
             player.prepareToPlay()
             players[sound] = player
         }

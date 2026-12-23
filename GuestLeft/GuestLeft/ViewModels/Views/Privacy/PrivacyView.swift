@@ -16,6 +16,20 @@ struct PrivacyView: View {
                         .tint(.black)
                         .controlSize(.large)
                 }
+                if glass.failed {
+                    VStack(spacing: 14) {
+                        Text("The page did not open.")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(.black)
+                        Button("Try again") {
+                            glass.reopen()
+                        }
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.black)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.white)
+                }
             }
         }
         .background(Color.white.ignoresSafeArea())

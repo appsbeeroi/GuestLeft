@@ -285,7 +285,7 @@ struct SideboardView: View {
     private var reminderDrawer: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Text("Remind me a day before food runs out")
+                Text("Remind me a day before food runs out, and on the day a tin is due back")
                     .font(.copy(15, .bold))
                     .foregroundStyle(Color.cream)
                     .frame(maxWidth: .infinity, alignment: .leading)
